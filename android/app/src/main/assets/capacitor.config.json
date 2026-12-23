@@ -1,0 +1,12 @@
+{
+	"appId": "ua.oblikhodyn.app",
+	"appName": "Облік годин",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false,
+		"backgroundColor": "#f4f6f8"
+	}
+}
