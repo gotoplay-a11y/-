@@ -3,6 +3,7 @@ import { BarChart3, Clock, Download, Moon, Settings, Sun } from 'lucide-react';
 import { DailyBreakdown } from './components/DailyBreakdown';
 import { MonthlyBreakdown } from './components/MonthlyBreakdown';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { SettingsView } from './components/SettingsView';
 import { ShiftForm } from './components/ShiftForm';
 import { SummaryMetrics } from './components/SummaryMetrics';
@@ -147,33 +148,25 @@ export default function App() {
     notify('Усі записи перераховано за новими параметрами');
   };
 
-  const handleExportCsv = async (scope: 'all' | 'filtered') => {
+  const handleExportCsv = (scope: 'all' | 'filtered') => {
     const targetShifts = scope === 'filtered' ? filteredShifts : computedShifts;
     if (targetShifts.length === 0) {
       notify('Немає записів для експорту');
       return;
     }
     const label = scope === 'filtered' && selectedMonth !== 'all' ? selectedMonth : 'all';
-    try {
-      await downloadShiftsCsv(
-        targetShifts,
-        settings.currencyCode || 'CZK',
-        settings.csvDelimiter,
-        label
-      );
-      notify('CSV файл готовий');
-    } catch {
-      notify('Не вдалося експортувати CSV файл');
-    }
+    downloadShiftsCsv(
+      targetShifts,
+      settings.currencyCode || 'CZK',
+      settings.csvDelimiter,
+      label
+    );
+    notify('CSV файл завантажено');
   };
 
-  const handleExportBackup = async () => {
-    try {
-      await downloadJsonBackup(settings, shifts);
-      notify('Резервну копію JSON підготовлено');
-    } catch {
-      notify('Не вдалося створити резервну копію');
-    }
+  const handleExportBackup = () => {
+    downloadJsonBackup(settings, shifts);
+    notify('Резервну копію JSON збережено');
   };
 
   const handleImportBackup = async (file: File) => {
@@ -292,6 +285,11 @@ export default function App() {
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 pb-24 lg:pb-12">
         {activeTab === 'log' && (
           <div className="space-y-6">
+            {/* Subtle inline PWA install offer on mobile/desktop when installable */}
+            <div className="flex items-center justify-between gap-3 empty:hidden lg:hidden">
+              <PWAInstallButton variant="compact" />
+            </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
               {/* Left Column on Desktop: Sticky Shift Form */}
               <div

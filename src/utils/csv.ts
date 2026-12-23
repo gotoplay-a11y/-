@@ -1,6 +1,3 @@
-import { Capacitor } from '@capacitor/core';
-import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
-import { Share } from '@capacitor/share';
 import type {
   AppSettings,
   BackupPayload,
@@ -117,26 +114,11 @@ export function buildShiftsCsv(
   return `\uFEFF${rows.join('\r\n')}`;
 }
 
-export async function triggerFileDownload(
+export function triggerFileDownload(
   content: string,
   filename: string,
   mimeType: string
-): Promise<void> {
-  if (Capacitor.isNativePlatform()) {
-    const written = await Filesystem.writeFile({
-      path: filename,
-      data: content,
-      directory: Directory.Cache,
-      encoding: Encoding.UTF8,
-    });
-    await Share.share({
-      title: filename,
-      url: written.uri,
-      dialogTitle: 'Зберегти або поділитися файлом',
-    });
-    return;
-  }
-
+): void {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -149,21 +131,21 @@ export async function triggerFileDownload(
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export async function downloadShiftsCsv(
+export function downloadShiftsCsv(
   shifts: ComputedShift[],
   currencyCode: string,
   delimiter: CsvDelimiter = ',',
   scopeLabel = 'all'
-): Promise<void> {
+): void {
   const csv = buildShiftsCsv(shifts, currencyCode, delimiter);
   const filename = `oblik-hodyn-${scopeLabel}-${getTodayIso()}.csv`;
-  await triggerFileDownload(csv, filename, 'text/csv;charset=utf-8;');
+  triggerFileDownload(csv, filename, 'text/csv;charset=utf-8;');
 }
 
-export async function downloadJsonBackup(
+export function downloadJsonBackup(
   settings: AppSettings,
   shifts: ShiftEntry[]
-): Promise<void> {
+): void {
   const payload: BackupPayload = {
     version: 1,
     exportedAt: new Date().toISOString(),
@@ -171,7 +153,7 @@ export async function downloadJsonBackup(
     shifts,
   };
   const filename = `oblik-hodyn-backup-${getTodayIso()}.json`;
-  await triggerFileDownload(
+  triggerFileDownload(
     JSON.stringify(payload, null, 2),
     filename,
     'application/json;charset=utf-8;'

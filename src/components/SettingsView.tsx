@@ -18,6 +18,7 @@ import type {
 } from '../types/worklog';
 import { CURRENCY_PRESETS } from '../utils/currencies';
 import { createId } from '../utils/calculations';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -509,6 +510,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </button>
             );
           })}
+        </div>
+
+        <div className="mt-4">
+          <PWAInstallButton variant="card" />
         </div>
       </section>
 
